@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build Linux release binary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Package binary with checksum
+        run: |
+          mkdir -p dist
+          cp target/release/aoi-repo-doctor dist/aoi-repo-doctor-linux-x86_64
+          cd dist
+          sha256sum aoi-repo-doctor-linux-x86_64 > aoi-repo-doctor-linux-x86_64.sha256
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/aoi-repo-doctor-linux-x86_64
+            dist/aoi-repo-doctor-linux-x86_64.sha256
+          generate_release_notes: true

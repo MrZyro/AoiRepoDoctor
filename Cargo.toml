@@ -1,0 +1,18 @@
+[package]
+name = "aoi-repo-doctor"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Find why your GitHub repo will fail to deploy — before you deploy it."
+license = "MIT"
+repository = "https://github.com/MrZyro/AoiRepoDoctor"
+homepage = "https://github.com/MrZyro/AoiRepoDoctor"
+readme = "README.md"
+keywords = ["deploy", "ci", "github", "cli", "devops"]
+categories = ["command-line-utilities", "development-tools"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
