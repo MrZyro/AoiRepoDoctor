@@ -1,7 +1,6 @@
-import { analyzeRepo, parseRepoInput } from "./scanner.js";
+import { analyzeRepo, parseRepoInput, shouldFetchContent } from "./scanner.js";
 
 const MAX_CONTENT_FILES = 80;
-const MAX_FILE_BYTES = 256 * 1024;
 const FETCH_BATCH = 8;
 
 const form = document.getElementById("scan-form");
@@ -36,22 +35,6 @@ async function githubJson(url) {
     throw new Error(`GitHub API error (${response.status}). Please try again.`);
   }
   return response.json();
-}
-
-function shouldFetchContent(file) {
-  const name = file.path.split("/").pop();
-  if ((file.size ?? 0) > MAX_FILE_BYTES) return false;
-  if (["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "Cargo.lock", "go.sum"].includes(name)) {
-    return false;
-  }
-  if (name.endsWith(".min.js")) return false;
-  const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "";
-  const textExts = new Set([
-    "rs", "py", "js", "ts", "jsx", "tsx", "mjs", "cjs", "go", "php", "rb",
-    "java", "json", "toml", "yaml", "yml", "md", "txt", "sh", "env", "cfg",
-    "ini", "xml",
-  ]);
-  return ext === "" || textExts.has(ext);
 }
 
 function contentPriority(file) {

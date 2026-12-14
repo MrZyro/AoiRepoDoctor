@@ -150,6 +150,26 @@ export function gradeFor(score) {
 }
 
 /**
+ * Decide whether a file's text contents are worth downloading for
+ * content-based checks. Dotfiles such as .gitignore and .env.example
+ * have no extension and must be included.
+ */
+export function shouldFetchContent(file) {
+  const name = fileName(file.path);
+  if ((file.size ?? 0) > 256 * 1024) return false;
+  if (
+    ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "Cargo.lock", "go.sum"].includes(name)
+  ) {
+    return false;
+  }
+  if (name.endsWith(".min.js")) return false;
+  // Dotfiles (.gitignore, .env.example, .dockerignore, ...) are config.
+  if (name.startsWith(".")) return true;
+  const ext = extension(file.path);
+  return ext === "" || TEXT_EXTS.has(ext);
+}
+
+/**
  * Analyze a repository.
  * @param {object} input
  * @param {string} input.target Label shown in the report (owner/repo).

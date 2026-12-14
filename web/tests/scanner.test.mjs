@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { analyzeRepo, parseRepoInput } from "../scanner.js";
+import { analyzeRepo, parseRepoInput, shouldFetchContent } from "../scanner.js";
 
 function repo(files) {
   return {
@@ -96,4 +96,16 @@ test("committed .env is an error on the web scanner", () => {
   );
   assert.ok(codes(report).includes("env-file-present"));
   assert.ok(report.errors >= 1);
+});
+
+test("dotfiles are fetched for content checks", () => {
+  // Regression: .gitignore and .env.example were skipped because their
+  // names were misread as having an extension, causing false warnings.
+  assert.equal(shouldFetchContent({ path: ".gitignore", size: 29 }), true);
+  assert.equal(shouldFetchContent({ path: ".env.example", size: 20 }), true);
+  assert.equal(shouldFetchContent({ path: "Dockerfile", size: 100 }), true);
+  assert.equal(shouldFetchContent({ path: "src/main.rs", size: 100 }), true);
+  assert.equal(shouldFetchContent({ path: "package-lock.json", size: 100 }), false);
+  assert.equal(shouldFetchContent({ path: "logo.png", size: 100 }), false);
+  assert.equal(shouldFetchContent({ path: "big.js", size: 300 * 1024 }), false);
 });
