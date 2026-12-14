@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AoiRepoDoctor — Will your repo deploy?</title>
+    <meta
+      name="description"
+      content="Paste a public GitHub repo and find out why it will fail to deploy — lockfile conflicts, missing start commands, undocumented env vars, and possible committed secrets. Free, no sign-up."
+    />
+    <meta property="og:title" content="AoiRepoDoctor — Will your repo deploy?" />
+    <meta
+      property="og:description"
+      content="Find why your GitHub repo will fail to deploy — before you deploy it."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1220'/%3E%3Cpath d='M12 52h18l8-22 14 40 9-18h27' fill='none' stroke='%2334d399' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="AoiRepoDoctor home">
+        <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+          <rect width="100" height="100" rx="22" fill="#0b1220" />
+          <path
+            d="M12 52h18l8-22 14 40 9-18h27"
+            fill="none"
+            stroke="#34d399"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>AoiRepoDoctor</span>
+      </a>
+      <nav class="site-nav">
+        <a href="#checks">Checks</a>
+        <a href="https://github.com/MrZyro/AoiRepoDoctor" target="_blank" rel="noopener">GitHub</a>
+        <a
+          class="nav-cta"
+          href="https://github.com/MrZyro/AoiRepoDoctor/releases/latest"
+          target="_blank"
+          rel="noopener"
+          >Get the CLI</a
+        >
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Free · No sign-up · Runs in your browser</p>
+        <h1>Will your repo <span class="accent">actually deploy?</span></h1>
+        <p class="hero-sub">
+          Paste a public GitHub repository. AoiRepoDoctor checks for lockfile
+          conflicts, missing start commands, undocumented environment
+          variables, and possible committed secrets — then scores it out of 100.
+        </p>
+
+        <form id="scan-form" class="scan-form" autocomplete="off">
+          <label class="visually-hidden" for="repo-input">GitHub repository</label>
+          <input
+            id="repo-input"
+            name="repo"
+            type="text"
+            inputmode="url"
+            placeholder="github.com/owner/repo  or  owner/repo"
+            spellcheck="false"
+            required
+          />
+          <button id="scan-button" type="submit">Scan repo</button>
+        </form>
+        <p class="examples">
+          Try:
+          <button type="button" class="chip" data-repo="MrZyro/AoiRepoDoctor">
+            MrZyro/AoiRepoDoctor
+          </button>
+          <button type="button" class="chip" data-repo="MrZyro/AoiRustTgMusicBot">
+            MrZyro/AoiRustTgMusicBot
+          </button>
+        </p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="report" class="report" hidden>
+        <div class="report-head">
+          <div class="score-ring" aria-label="Deploy readiness score">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="52" />
+              <circle id="ring-value" class="ring-value" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="score-text">
+              <span id="score-number">0</span>
+              <span class="score-total">/100</span>
+            </div>
+          </div>
+          <div class="report-meta">
+            <h2 id="report-title">owner/repo</h2>
+            <p id="report-grade" class="grade"></p>
+            <ul class="meta-list">
+              <li><span>Runtime</span><strong id="meta-runtime">—</strong></li>
+              <li><span>Files scanned</span><strong id="meta-files">—</strong></li>
+              <li><span>Errors</span><strong id="meta-errors" class="tone-error">—</strong></li>
+              <li><span>Warnings</span><strong id="meta-warnings" class="tone-warning">—</strong></li>
+              <li><span>Info</span><strong id="meta-info" class="tone-info">—</strong></li>
+            </ul>
+            <div class="report-actions">
+              <button type="button" id="copy-report" class="ghost-button">Copy report</button>
+              <button type="button" id="copy-link" class="ghost-button">Copy share link</button>
+              <a
+                id="open-repo"
+                class="ghost-button"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                >Open on GitHub</a
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="filters" role="tablist" aria-label="Filter findings">
+          <button type="button" class="filter is-active" data-filter="all">All</button>
+          <button type="button" class="filter" data-filter="error">Errors</button>
+          <button type="button" class="filter" data-filter="warning">Warnings</button>
+          <button type="button" class="filter" data-filter="info">Info</button>
+        </div>
+
+        <div id="findings" class="findings"></div>
+        <p id="no-findings" class="no-findings" hidden>
+          No problems found. This repo looks ready to deploy.
+        </p>
+      </section>
+
+      <section id="checks" class="checks">
+        <h2>What it checks</h2>
+        <div class="check-grid">
+          <article>
+            <h3>Lockfile conflicts</h3>
+            <p>
+              <code>package-lock.json</code> and <code>pnpm-lock.yaml</code> in
+              the same repo is enough for Heroku to refuse the build. We catch
+              it before the platform does.
+            </p>
+          </article>
+          <article>
+            <h3>Runtime detection</h3>
+            <p>
+              Rust, Go, Node.js, and Python repos are detected from their
+              manifests — including the classic case of a Rust bot being
+              treated as Python.
+            </p>
+          </article>
+          <article>
+            <h3>Start commands</h3>
+            <p>
+              Missing <code>start</code> scripts, entrypoints, Dockerfiles, and
+              Procfiles are the silent reason many first deploys never boot.
+            </p>
+          </article>
+          <article>
+            <h3>Environment variables</h3>
+            <p>
+              Variables your code reads but <code>.env.example</code> never
+              mentions will break a fresh deploy. We list them by name.
+            </p>
+          </article>
+          <article>
+            <h3>Possible secrets</h3>
+            <p>
+              Private keys, API tokens, Telegram bot tokens, and database URLs
+              with passwords are flagged by file and type. Values are never
+              shown or sent anywhere.
+            </p>
+          </article>
+          <article>
+            <h3>Repo hygiene</h3>
+            <p>
+              README, <code>.gitignore</code>, LICENSE, CI, tests, committed
+              <code>.env</code> files, and oversized files that slow every
+              clone and deploy.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="cli-callout">
+        <h2>Prefer the terminal?</h2>
+        <p>
+          The same checks ship as a dependency-free Rust CLI for local repos
+          and CI pipelines.
+        </p>
+        <pre><code>cargo install --git https://github.com/MrZyro/AoiRepoDoctor
+aoi-repo-doctor . --fail-on error</code></pre>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Built by <a href="https://github.com/MrZyro" target="_blank" rel="noopener">Aoi (@MrZyro)</a>
+        while building <a href="https://t.me/aoinetwork" target="_blank" rel="noopener">AoiNetwork</a>.
+      </p>
+      <p class="footer-note">
+        Scans run in your browser against the public GitHub API. Only public
+        repositories are supported, and secret values are never displayed.
+      </p>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

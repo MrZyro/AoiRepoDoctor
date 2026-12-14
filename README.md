@@ -30,6 +30,17 @@ Deploys usually fail for boring, predictable reasons:
 AoiRepoDoctor checks for all of these in seconds, locally or in CI, and
 gives the repo a deploy-readiness score out of 100.
 
+## 🌐 Web UI
+
+No install needed: paste a public GitHub repo and get the report in your
+browser.
+
+**[mrzyro.github.io/AoiRepoDoctor](https://mrzyro.github.io/AoiRepoDoctor/)**
+
+The web UI is a static page in [`web/`](web/README.md) — no backend, no
+build step. Scans run against the public GitHub API, and shareable links
+look like `?repo=owner/repo`.
+
 ## Example
 
 ```console
@@ -149,7 +160,7 @@ deduct 5 each (max 30), and info findings deduct 1 each (max 5).
 
 ## Roadmap
 
-- [ ] Web UI: paste a GitHub link, get a shareable report
+- [x] Web UI: paste a GitHub link, get a shareable report
 - [ ] GitHub Action published to the Marketplace
 - [ ] More runtimes (Java, PHP, Ruby, .NET)
 - [ ] Auto-fix mode for safe fixes (`.gitignore`, `.env.example` stubs)

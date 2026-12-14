@@ -26,6 +26,9 @@ jobs:
       - name: Run tests
         run: cargo test
 
+      - name: Run web scanner tests
+        run: node --test web/tests/*.test.mjs
+
       - name: Build release binary
         run: cargo build --release
 
